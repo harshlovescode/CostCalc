@@ -23,7 +23,7 @@ button:hover{background:#0b5ed7}
   <div style="text-align:center;font-size:46px;">🏭</div>
   <h1>HARSH INDUSTRIES ERP PRO MAX</h1>
   <p style="text-align:center;color:#666;margin-top:-10px;margin-bottom:15px;">
-    Industrial Costing, Quotations & Price Management Suite
+    Industrial Costing, Quotations &amp; Price Management Suite
   </p>
 
   <label>Basic Rate (₹)</label>
@@ -46,8 +46,8 @@ button:hover{background:#0b5ed7}
 
   <label id="gaugeLabel">Select Gauge</label>
   <select id="gauge">
-    <option value="5500">13 G (+₹5500)</option>
-    <option value="7150">14 G (+₹7150)</option>
+    <option value="5900">13 G (+₹5,900)</option>
+    <option value="7650" data-untaxed="250">14 G (+₹7,650)</option>
   </select>
 
   <label>Selling Price (₹)</label>
@@ -92,6 +92,8 @@ button:hover{background:#0b5ed7}
 </div>
 
 <script>
+const barbedGaugeOptions = document.getElementById('gauge').innerHTML;
+
 function formatINR(n) {
   return '₹' + Number(n).toLocaleString('en-IN', {
     maximumFractionDigits: 2,
@@ -103,7 +105,8 @@ function calculate() {
   const selling = parseFloat(document.getElementById('sellingPrice').value) || 0;
   const basic = parseFloat(document.getElementById('basicRate').value) || 0;
   const freight = parseFloat(document.getElementById('freight').value) || 0;
-  const gauge = parseFloat(document.getElementById('gauge').value) || 0;
+  const gaugeOption = document.getElementById('gauge').selectedOptions[0];
+  const gauge = Number(gaugeOption.value);
   let labour = parseFloat(document.getElementById('bundle').value) || 0;
 
   const zafa = 4345;
@@ -120,10 +123,8 @@ function calculate() {
 
   const subtotal = basic + gauge + zafa + loading + insurance;
 
-  // Exclude the additional ₹250 for 14G barbed wire from GST.
-  const untaxedIncrease =
-    (product === 'barbed' && gauge === 7150) ? 250 : 0;
-
+  // The 14 G barbed-wire option carries the existing ₹250 GST exclusion.
+  const untaxedIncrease = Number(gaugeOption.dataset.untaxed || 0);
   const gst = (subtotal - untaxedIncrease) * 0.18;
 
   // Extra cost equals 1% of the calculated GST amount.
@@ -160,9 +161,7 @@ function updateProduct() {
     bundle.innerHTML = '<option value="2000">Chain Link Labour (+₹2000)</option>';
   } else {
     label.innerText = 'Select Gauge';
-    gauge.innerHTML =
-      '<option value="5500">13 G (+₹5500)</option>' +
-      '<option value="7150">14 G (+₹7150)</option>';
+    gauge.innerHTML = barbedGaugeOptions;
     bundle.innerHTML =
       '<option value="1000">Big Bundle (+₹1000 Labour)</option>' +
       '<option value="1500">10 KG Bundle (+₹1500 Labour)</option>';
